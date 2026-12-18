@@ -6,9 +6,9 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/src/CrystalGlow.Controller/bin/Debug/net10.0-windows/CrystalGlow.Controller.dll",
+            "program": "${workspaceFolder}/src/Strobify.Controller/bin/Debug/net10.0-windows/Strobify.Controller.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/src/CrystalGlow.Controller",
+            "cwd": "${workspaceFolder}/src/Strobify.Controller",
             "console": "internalConsole",
             "stopAtEntry": false
         },
@@ -17,9 +17,9 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/src/CrystalGlow.Diagnostic/bin/Debug/net10.0/CrystalGlow.Diagnostic.dll",
+            "program": "${workspaceFolder}/src/Strobify.Diagnostic/bin/Debug/net10.0/Strobify.Diagnostic.dll",
             "args": ["COM6", "1", "raw"],
-            "cwd": "${workspaceFolder}/src/CrystalGlow.Diagnostic",
+            "cwd": "${workspaceFolder}/src/Strobify.Diagnostic",
             "console": "integratedTerminal",
             "stopAtEntry": false
         },
@@ -28,9 +28,9 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/src/CrystalGlow.Listener/bin/Debug/net10.0/CrystalGlow.Listener.dll",
+            "program": "${workspaceFolder}/src/Strobify.Listener/bin/Debug/net10.0/Strobify.Listener.dll",
             "args": ["COM7"],
-            "cwd": "${workspaceFolder}/src/CrystalGlow.Listener",
+            "cwd": "${workspaceFolder}/src/Strobify.Listener",
             "console": "integratedTerminal",
             "stopAtEntry": false
         },
@@ -39,9 +39,9 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/src/CrystalGlow.Console/bin/Debug/net10.0/CrystalGlow.Console.dll",
+            "program": "${workspaceFolder}/src/Strobify.Console/bin/Debug/net10.0/Strobify.Console.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/src/CrystalGlow.Console",
+            "cwd": "${workspaceFolder}/src/Strobify.Console",
             "console": "internalConsole",
             "stopAtEntry": false
         }

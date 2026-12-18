@@ -1,9 +1,9 @@
-Crystal Glow Docomentation
+Strobify Docomentation
 ===============
 
-### Introduction, what is Crystal Glow?
+### Introduction, what is Strobify?
 
-Crystal Glow is a flexible and simple DMX controller that can be used to control lighting fixtures in various settings. 
+Strobify is a flexible and simple DMX controller that can be used to control lighting fixtures in various settings. 
 It is designed for both beginners and professionals, providing an intuitive interface and powerful features. 
 It includes support for sequences, effects, beat matched lighting and more. 
 
@@ -16,7 +16,7 @@ Nothing uploaded to GitHub
 
 ### Day 3 - Thursday 19/10/2026
 
-The first day of development focused on setting up the basic architecture of the Crystal Glow controller. 
+The first day of development focused on setting up the basic architecture of the Strobify controller. 
 The program had issues to begin with, such as the DMX output not functioning correctly and the user interface being unresponsive. 
 
 We first assumed it was a simple bug in the code, but after further investigation, we realized that the issue was more complex. 
@@ -154,7 +154,7 @@ Captures system audio via WASAPI loopback (NAudio) -- this listens to whatever t
 not a microphone and not an uploaded file. The incoming audio is run through a simple low-pass filter to isolate
 bass, then an envelope follower (fast attack, slow release) turns that into a "flash then fade" level rather than
 a jittery raw signal, and that level is normalised against a slowly-decaying recent peak so it doesn't need manual
-sensitivity tuning per song. The DSP logic lives in `SoundReactiveEngine` in the shared `CrystalGlow.Dmx` project
+sensitivity tuning per song. The DSP logic lives in `SoundReactiveEngine` in the shared `Strobify.Dmx` project
 so both the console prototype and the main app use the same code.
 
 **UI added to the main app.** A new "Sound Reactive" panel on the patch screen lets you pick any channel on any
@@ -185,7 +185,7 @@ Steps can target different fixtures from each other -- a sequence isn't locked t
 driven manually (Next Step button / N key) or left to auto-play (Play button / P key), and fades always
 interpolate from the fixture's *actual current* channel values rather than a stored "previous step" value, so
 jumping to another step mid-fade still looks continuous instead of snapping backwards first. This lives in a new
-shared `SequencePlayer`/`SequenceStep` pair in `CrystalGlow.Dmx`, running its own ~40Hz loop independent of the
+shared `SequencePlayer`/`SequenceStep` pair in `Strobify.Dmx`, running its own ~40Hz loop independent of the
 UI thread (same cadence as the existing DMX transmit loop). Not yet tested against real hardware for fade
 smoothness -- that's the next thing to verify.
 

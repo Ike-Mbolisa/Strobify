@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Documentation.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Strobify.Console/Strobify.Console.csproj" />
+    <Project Path="src/Strobify.Controller/Strobify.Controller.csproj" />
+    <Project Path="src/Strobify.Diagnostic/Strobify.Diagnostic.csproj" />
+    <Project Path="src/Strobify.Dmx/Strobify.Dmx.csproj" />
+    <Project Path="src/Strobify.Listener/Strobify.Listener.csproj" />
+    <Project Path="src/Strobify.SoundReactive/Strobify.SoundReactive.csproj" />
+  </Folder>
+</Solution>
