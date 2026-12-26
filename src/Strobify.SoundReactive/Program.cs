@@ -16,20 +16,12 @@ DmxUniverse? universe = null;
 
 if (comPort != null)
 {
-    try
-    {
-        var output = new SerialDmxOutput(comPort);
-        universe = new DmxUniverse();
-        transmitLoop = new DmxTransmitLoop(universe, output);
-        transmitLoop.SendFailed += ex => Console.WriteLine($"[DMX SEND FAILED] {ex.Message}");
-        transmitLoop.Start();
-        Console.WriteLine($"Driving DMX address {address} on {comPort} live.");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Could not open {comPort}: {ex.Message}. Continuing in analyze-only mode.");
-        comPort = null;
-    }
+    universe = new DmxUniverse();
+    transmitLoop = new DmxTransmitLoop(universe, () => new SerialDmxOutput(comPort));
+    transmitLoop.StatusChanged += status => Console.WriteLine(status.State == DmxConnectionState.Connected
+        ? $"[DMX] Driving address {address} on {comPort} live."
+        : $"[DMX] No output on {comPort}: {status.Error?.Message} Retrying...");
+    transmitLoop.Start();
 }
 else
 {

@@ -10,4 +10,7 @@
     <Project Path="src/Strobify.Listener/Strobify.Listener.csproj" />
     <Project Path="src/Strobify.SoundReactive/Strobify.SoundReactive.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Strobify.Dmx.Tests/Strobify.Dmx.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -40,6 +40,12 @@ public class SerialDmxOutput : IDmxOutput
     /// </summary>
     private const int BreakBaudRate = 50000;
 
+    /// <summary>
+    /// Longest a write may block before it throws TimeoutException, so a
+    /// stuck port is noticed. A full frame takes about 23ms.
+    /// </summary>
+    private const int WriteTimeoutMs = 500;
+
     private static readonly byte[] BreakByte = { 0x00 };
 
     private readonly SerialPort _port;
@@ -49,7 +55,10 @@ public class SerialDmxOutput : IDmxOutput
 
     public SerialDmxOutput(string portName)
     {
-        _port = new SerialPort(portName, DataBaudRate, Parity.None, 8, StopBits.Two);
+        _port = new SerialPort(portName, DataBaudRate, Parity.None, 8, StopBits.Two)
+        {
+            WriteTimeout = WriteTimeoutMs
+        };
         _port.Open();
 
         // RS-485 layer: make sure the dongle's line driver is actually enabled.
@@ -60,7 +69,7 @@ public class SerialDmxOutput : IDmxOutput
     public void Send(ReadOnlySpan<byte> channels)
     {
         if (!_port.IsOpen)
-            return;
+            throw new IOException($"{_port.PortName} is closed.");
 
         // DMX512 layer: generate a real BREAK via baud-rate timing rather
         // than trusting the driver's BreakState support.

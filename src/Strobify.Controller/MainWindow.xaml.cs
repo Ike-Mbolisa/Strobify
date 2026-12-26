@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using Strobify.Dmx;
 
 namespace Strobify.Controller;
@@ -12,9 +13,8 @@ namespace Strobify.Controller;
 /// folder, lets you patch instances of them at a start address, and shows
 /// a slider per channel for whichever fixture is selected.
 ///
-/// There is no hardware output wired up yet — sliders only edit the
-/// in-memory DmxUniverse buffer. That's the next piece to add once a
-/// transport (USB dongle / Art-Net / sACN) is chosen.
+/// Sliders edit the in-memory DmxUniverse buffer; DmxTransmitLoop sends
+/// it to the USB-DMX dongle in the background.
 /// </summary>
 public partial class MainWindow : Window
 {
@@ -45,16 +45,8 @@ public partial class MainWindow : Window
     private sealed record LinkableControl(Func<double> GetValue, Action<double> SetValue, double Minimum, double Maximum);
 
     /// <summary>
-    /// Which COM port the USB-DMX dongle enumerates as. Check Device
-    /// Manager -- it'll change if you plug it into a different USB port
-    /// or add/remove other serial devices.
-    /// </summary>
-    private const string DongleComPort = "COM6";
-
-    /// <summary>
-    /// Two competing theories for what this dongle actually expects, both
-    /// unverified against real hardware -- untangle this by just picking
-    /// from the dropdown, no rebuild needed:
+    /// Different dongles expect different things. Pick from the dropdown,
+    /// no rebuild needed:
     ///
     /// RawBitBang: treats it as a bare Open-DMX-style dongle -- the host
     /// generates real DMX512 timing (break/MAB/250kbit) itself.
@@ -62,12 +54,15 @@ public partial class MainWindow : Window
     /// EnttecFramed: treats it as having its own onboard microcontroller
     /// that does the DMX timing, and just wants a simple framed packet
     /// over an ordinary serial link (the Enttec DMX USB PRO protocol,
-    /// widely cloned by budget dongles).
+    /// widely cloned by budget dongles). EnttecFramed250k is the same at
+    /// 250000 baud, which is what the Eurolite USB-DMX512-PRO MK2 needs
+    /// (per the Open Lighting Architecture's driver for it).
     /// </summary>
     private enum TransportKind
     {
         RawBitBang,
         EnttecFramed,
+        EnttecFramed250k,
     }
 
     private sealed record TransportOption(TransportKind Kind, string Label)
@@ -77,8 +72,10 @@ public partial class MainWindow : Window
 
     private static readonly TransportOption[] TransportOptions =
     [
+        // The first one is the default.
+        new(TransportKind.EnttecFramed250k, "Eurolite USB-DMX512-PRO MK2"),
+        new(TransportKind.EnttecFramed, "Enttec-framed packets (57600 baud)"),
         new(TransportKind.RawBitBang, "Raw bit-bang (Open DMX style)"),
-        new(TransportKind.EnttecFramed, "Enttec-framed packets"),
     ];
 
     public MainWindow()
@@ -123,41 +120,50 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Tries to open the USB-DMX dongle using the given transport. If
-    /// that fails for any reason -- not plugged in, wrong port number,
-    /// port in use by something else -- falls back to a no-op output so
-    /// the rest of the app keeps working for patching/testing without
-    /// hardware. Replaces whatever transport was running before, so you
-    /// can switch live from the dropdown without restarting the app.
+    /// Starts sending to the USB-DMX dongle using the given transport,
+    /// replacing whatever was running before, so you can switch live from
+    /// the dropdown. If the dongle is missing or gets unplugged, the rest
+    /// of the app keeps working and the loop reconnects when it's back.
     /// </summary>
     private void StartOutput(TransportKind kind)
     {
         _transmitLoop?.Dispose();
 
-        IDmxOutput output;
-        string status;
+        OutputStatusText.Text = "Output: connecting...";
+        OutputStatusText.Foreground = Brushes.Gray;
 
-        try
+        var portName = "";
+        var loop = new DmxTransmitLoop(_universe, () =>
         {
-            output = kind switch
+            portName = DmxPortFinder.Find();
+            return kind switch
             {
-                TransportKind.EnttecFramed => new EnttecProtocolDmxOutput(DongleComPort),
-                _ => new SerialDmxOutput(DongleComPort),
+                TransportKind.EnttecFramed => new EnttecProtocolDmxOutput(portName),
+                TransportKind.EnttecFramed250k => new EnttecProtocolDmxOutput(portName, 250000),
+                _ => new SerialDmxOutput(portName),
             };
-            status = $"Output: {DongleComPort} (live, {kind})";
-        }
-        catch (Exception ex)
+        });
+        _transmitLoop = loop;
+
+        loop.StatusChanged += status =>
         {
-            output = new NullDmxOutput();
-            status = $"Output: none -- {ex.Message} (sliders only affect the in-memory buffer)";
-        }
+            var connected = status.State == DmxConnectionState.Connected;
+            var text = connected
+                ? $"Output: sending on {portName}"
+                : $"NO DMX OUTPUT -- {status.Error?.Message} Reconnecting automatically...";
 
-        OutputStatusText.Text = status;
+            // BeginInvoke, not Invoke: Dispose() waits for the loop's thread
+            // from the UI thread, so waiting the other way would deadlock.
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (_transmitLoop != loop)
+                    return; // A late message from a transport that's been replaced.
 
-        _transmitLoop = new DmxTransmitLoop(_universe, output);
-        _transmitLoop.SendFailed += ex =>
-            Dispatcher.Invoke(() => OutputStatusText.Text = $"Output error: {ex.Message}");
-        _transmitLoop.Start();
+                OutputStatusText.Text = text;
+                OutputStatusText.Foreground = connected ? Brushes.Green : Brushes.Red;
+            });
+        };
+        loop.Start();
     }
 
     private void AddFixture_Click(object sender, RoutedEventArgs e)

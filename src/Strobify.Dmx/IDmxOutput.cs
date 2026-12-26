@@ -7,5 +7,6 @@ namespace Strobify.Dmx;
 /// </summary>
 public interface IDmxOutput : IDisposable
 {
+    /// <summary>Sends one frame. Must throw if it cannot, so DmxTransmitLoop knows to reconnect.</summary>
     void Send(ReadOnlySpan<byte> channels);
 }

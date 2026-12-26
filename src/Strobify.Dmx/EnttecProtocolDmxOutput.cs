@@ -24,8 +24,8 @@ namespace Strobify.Dmx;
 /// 250000 DMX baud -- that's irrelevant here since the dongle's firmware
 /// is doing the real DMX timing on its own output; the host<->dongle
 /// link just carries the framed packet. 57600 is the most commonly used
-/// default across Enttec-protocol implementations and clones; change
-/// DongleLinkBaudRate if your dongle needs a different one.
+/// default across Enttec-protocol implementations and clones; pass a
+/// different baudRate if your dongle needs one.
 /// </summary>
 public class EnttecProtocolDmxOutput : IDmxOutput
 {
@@ -37,20 +37,29 @@ public class EnttecProtocolDmxOutput : IDmxOutput
     /// Baud rate for the host<->dongle USB link itself (not DMX's
     /// 250000). 57600 is the common default for Enttec-protocol clones.
     /// </summary>
-    private const int DongleLinkBaudRate = 57600;
+    public const int DefaultBaudRate = 57600;
+
+    /// <summary>
+    /// Longest a write may block before it throws TimeoutException, so a
+    /// stuck port is noticed. A full packet takes about 90ms at 57600 baud.
+    /// </summary>
+    private const int WriteTimeoutMs = 500;
 
     private readonly SerialPort _port;
 
-    public EnttecProtocolDmxOutput(string portName)
+    public EnttecProtocolDmxOutput(string portName, int baudRate = DefaultBaudRate)
     {
-        _port = new SerialPort(portName, DongleLinkBaudRate, Parity.None, 8, StopBits.One);
+        _port = new SerialPort(portName, baudRate, Parity.None, 8, StopBits.One)
+        {
+            WriteTimeout = WriteTimeoutMs
+        };
         _port.Open();
     }
 
     public void Send(ReadOnlySpan<byte> channels)
     {
         if (!_port.IsOpen)
-            return;
+            throw new IOException($"{_port.PortName} is closed.");
 
         // Data = start code (0x00) + channel values.
         var dataLength = channels.Length + 1;

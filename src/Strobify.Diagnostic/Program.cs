@@ -67,8 +67,9 @@ try
     output = transportArg switch
     {
         "enttec" => new EnttecProtocolDmxOutput(portName),
+        "enttec250" => new EnttecProtocolDmxOutput(portName, 250000),
         "raw" => new SerialDmxOutput(portName),
-        _ => throw new ArgumentException($"Unknown transport '{transportArg}'. Use 'raw' or 'enttec'."),
+        _ => throw new ArgumentException($"Unknown transport '{transportArg}'. Use 'raw', 'enttec' or 'enttec250'."),
     };
 }
 catch (Exception ex)
